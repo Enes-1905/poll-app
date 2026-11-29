@@ -242,6 +242,10 @@
 
             </div>
 
+            <span class="create-survey__character-count">
+              {{ surveyName.length }} / 40 characters
+            </span>
+
           </div>
 
           <div class="create-survey__bottom-fields">
@@ -364,6 +368,10 @@
 
             </div>
 
+            <span class="create-survey__character-count">
+              {{ surveyDescription.length }} / 250 characters
+            </span>
+
           </div>
 
         </div>
@@ -408,6 +416,10 @@
                 </button>
 
               </div>
+
+              <span class="create-survey__character-count">
+                {{ question.text.length }} / 100 characters
+              </span>
 
             </div>
 
@@ -456,6 +468,10 @@
                 </button>
 
               </div>
+
+              <span class="create-survey__character-count create-survey__character-count--answer">
+                {{ answer.text.length }} / 50 characters
+              </span>
 
             }
 

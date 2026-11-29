@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 interface Survey {
@@ -69,6 +69,10 @@ export class App {
 
   publishToastVisible = false;
   validationToastVisible = false;
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly toastDuration = 5000;
+  private validationToastTimer?: ReturnType<typeof setTimeout>;
+  private publishToastTimer?: ReturnType<typeof setTimeout>;
 
   // CATEGORY DROPDOWN
 
@@ -453,6 +457,12 @@ export class App {
    */
   goHome(): void {
     this.closeValidationToast();
+    if (this.publishToastVisible) {
+      clearTimeout(this.publishToastTimer);
+      this.publishToastTimer = undefined;
+      this.publishToastVisible = false;
+      this.resetDraft();
+    }
     this.currentPage = 'home';
   }
 
@@ -669,17 +679,32 @@ export class App {
     }
     this.saveSurveys();
     this.publishToastVisible = true;
+    this.publishToastTimer = setTimeout(() => {
+      this.closePublishToast();
+      this.changeDetector.markForCheck();
+    }, this.toastDuration);
   }
 
   closeValidationToast(): void {
+    clearTimeout(this.validationToastTimer);
+    this.validationToastTimer = undefined;
     this.validationToastVisible = false;
+  }
+
+  private showValidationToast(): void {
+    this.closeValidationToast();
+    this.validationToastVisible = true;
+    this.validationToastTimer = setTimeout(() => {
+      this.closeValidationToast();
+      this.changeDetector.markForCheck();
+    }, this.toastDuration);
   }
 
   private isDraftValid(): boolean {
     const valid = this.isSurveyInfoValid() && this.isEndDateValid() &&
       this.questions.length > 0 &&
       this.questions.every((question) => this.isQuestionValid(question));
-    this.validationToastVisible = !valid;
+    if (!valid) this.showValidationToast();
     return valid;
   }
 
@@ -744,6 +769,9 @@ export class App {
   }
 
   closePublishToast(): void {
+    if (!this.publishToastVisible) return;
+    clearTimeout(this.publishToastTimer);
+    this.publishToastTimer = undefined;
     this.publishToastVisible = false;
     if (!this.currentSurvey) return;
     this.openSurvey(this.currentSurvey.id);
