@@ -1,42 +1,8 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
-interface Survey {
-  id: number;
-  category: string;
-  title: string;
-  daysLeft: number;
-  status: 'active' | 'past';
-  endDate?: string;
-  description?: string;
-  questions?: ResultQuestion[];
-  completed?: boolean;
-}
-
-interface SurveyAnswer {
-  id: number;
-  text: string;
-}
-
-interface SurveyQuestion {
-  id: number;
-  text: string;
-  multipleAnswers: boolean;
-  answers: SurveyAnswer[];
-}
-
-interface ResultAnswer {
-  text: string;
-  votes: number;
-  selected: boolean;
-}
-
-interface ResultQuestion {
-  id: number;
-  text: string;
-  multipleAnswers: boolean;
-  answers: ResultAnswer[];
-}
+import type { Survey } from './models/survey.model';
+import type { SurveyQuestion, ResultQuestion } from './models/question.model';
+import type { SurveyAnswer, ResultAnswer } from './models/answer.model';
 
 @Component({
   selector: 'app-root',
